@@ -1,0 +1,90 @@
+﻿journals:
+  - journal_title: Educational Technology Research and Development
+    publisher: Springer Nature
+    official_url: https://link.springer.com/journal/11423/aims-and-scope
+    monitoring_urls:
+      - https://link.springer.com/journal/11423/aims-and-scope
+    publisher_patterns:
+      - aims_and_scope
+      - journal_updates
+      - call_for_papers
+    priority: 1
+    monitoring_mode: active
+    index_status: SSCI
+    index_evidence:
+      - type: official_journal_page
+        url: https://link.springer.com/journal/11423/aims-and-scope
+        note: "공식 저널 페이지에서 Impact Factor와 저널 메타데이터를 확인하는 기준점으로 사용."
+    manual_check_urls:
+      - https://link.springer.com/journal/11423/aims-and-scope
+      - https://link.springer.com/journal/11423/collections?filter=Open
+    alternate_official_channels:
+      - https://support.springer.com/en/support/solutions/articles/6000210920-register-on-nature-com
+    notes: "Springer 구조 기준점"
+
+  - journal_title: Technology, Pedagogy and Education
+    publisher: Taylor & Francis
+    official_url: https://www.tandfonline.com/journals/rtpe20/about-this-journal
+    monitoring_urls:
+      - https://www.tandfonline.com/journals/rtpe20/about-this-journal
+    publisher_patterns:
+      - about_this_journal
+      - news_offers_calls_for_papers
+    priority: 1
+    monitoring_mode: active
+    index_status: SSCI
+    index_evidence:
+      - type: official_journal_page
+        url: https://www.tandfonline.com/journals/rtpe20/about-this-journal
+        note: "공식 소개 페이지의 calls for papers 영역을 모니터링."
+    manual_check_urls:
+      - https://www.tandfonline.com/journals/rtpe20/about-this-journal
+      - https://www.tandfonline.com/journals/rtpe20
+    alternate_official_channels:
+      - https://www.tandfonline.com/action/journalInformation?journalCode=rtpe20
+      - https://www.tandfonline.com/toc/rtpe20/current
+    notes: "T&F calls for papers 패턴 기준점"
+
+  - journal_title: British Journal of Educational Technology
+    publisher: Wiley
+    official_url: https://bera-journals.onlinelibrary.wiley.com/journal/14678535
+    monitoring_urls:
+      - https://bera-journals.onlinelibrary.wiley.com/journal/14678535
+    publisher_patterns:
+      - journal_homepage
+      - announcements
+      - issue_alerts
+    priority: 2
+    monitoring_mode: review_first
+    index_status: needs_review
+    index_evidence:
+      - type: seed_whitelist
+        url: https://bera-journals.onlinelibrary.wiley.com/journal/14678535
+        note: "초기 seed 포함. 색인 직접 근거는 실행 시 재검증 필요."
+    manual_check_urls:
+      - https://bera-journals.onlinelibrary.wiley.com/journal/14678535
+    alternate_official_channels:
+      - https://bera-journals.onlinelibrary.wiley.com/action/showFeed?type=etoc&jc=14678535
+    notes: "Wiley 구조 검토 우선"
+
+  - journal_title: Journal of Computer Assisted Learning
+    publisher: Wiley
+    official_url: https://onlinelibrary.wiley.com/journal/13652729
+    monitoring_urls:
+      - https://onlinelibrary.wiley.com/journal/13652729
+    publisher_patterns:
+      - journal_homepage
+      - announcements
+      - issue_alerts
+    priority: 2
+    monitoring_mode: review_first
+    index_status: needs_review
+    index_evidence:
+      - type: seed_whitelist
+        url: https://onlinelibrary.wiley.com/journal/13652729
+        note: "초기 seed 포함. 색인 직접 근거는 실행 시 재검증 필요."
+    manual_check_urls:
+      - https://onlinelibrary.wiley.com/journal/13652729
+    alternate_official_channels:
+      - https://onlinelibrary.wiley.com/action/showFeed?type=etoc&jc=13652729
+    notes: "Wiley 구조 검토 우선"

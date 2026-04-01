@@ -1,0 +1,12 @@
+﻿__pycache__/
+.pytest_cache/
+.pytest-tmp/
+.venv/
+.dist/
+build/
+dist/
+*.pyc
+tests/.tmp/
+_workspace/
+reports/
+pytest-cache-files-*/
