@@ -21,6 +21,20 @@ class JournalSeed:
 
 
 @dataclass(slots=True)
+class NotificationSettings:
+    recipient_email: str
+    subject_prefix: str = "[Education Special Issue Monitor]"
+    delivery_mode: str = "draft_only"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "recipient_email": self.recipient_email,
+            "subject_prefix": self.subject_prefix,
+            "delivery_mode": self.delivery_mode,
+        }
+
+
+@dataclass(slots=True)
 class Finding:
     journal_title: str
     publisher: str

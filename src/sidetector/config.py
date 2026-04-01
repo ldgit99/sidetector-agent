@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from sidetector.models import JournalSeed
+from sidetector.models import JournalSeed, NotificationSettings
 
 
 REQUIRED_SEED_FIELDS = {
@@ -17,6 +17,9 @@ REQUIRED_SEED_FIELDS = {
     "monitoring_mode",
     "index_status",
 }
+
+
+REQUIRED_NOTIFICATION_FIELDS = {"recipient_email"}
 
 
 def load_journals(config_path: Path) -> list[JournalSeed]:
@@ -44,6 +47,18 @@ def load_journals(config_path: Path) -> list[JournalSeed]:
             )
         )
     return seeds
+
+
+def load_notifications(config_path: Path) -> NotificationSettings:
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    missing = REQUIRED_NOTIFICATION_FIELDS - set(raw)
+    if missing:
+        raise ValueError(f"Missing required notification fields: {sorted(missing)}")
+    return NotificationSettings(
+        recipient_email=raw["recipient_email"],
+        subject_prefix=raw.get("subject_prefix", "[Education Special Issue Monitor]"),
+        delivery_mode=raw.get("delivery_mode", "draft_only"),
+    )
 
 
 def select_journals(

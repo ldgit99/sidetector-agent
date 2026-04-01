@@ -32,6 +32,7 @@ def main() -> int:
     payload = {
         "run_id": summary.run_id,
         "generated_at": summary.generated_at,
+        "recipient_email": summary.recipient_email,
         "scanned_journals": summary.scanned_journals,
         "new_findings": [item.to_dict() for item in summary.new_findings],
         "errors": summary.errors,
@@ -39,17 +40,20 @@ def main() -> int:
         "report_json_path": summary.report_json_path,
         "report_markdown_path": summary.report_markdown_path,
         "manual_review_path": summary.manual_review_path,
+        "email_payload_path": summary.email_payload_path,
         "journal_results": [item.to_dict() for item in summary.journal_results],
     }
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(f"Run ID: {summary.run_id}")
+        print(f"Recipient: {summary.recipient_email}")
         print(f"Scanned journals: {', '.join(summary.scanned_journals) if summary.scanned_journals else '(none)'}")
         print(f"New findings: {len(summary.new_findings)}")
         print(f"Report JSON: {summary.report_json_path}")
         print(f"Workspace report: {summary.report_markdown_path}")
         print(f"Manual review queue: {summary.manual_review_path}")
+        print(f"Email payload: {summary.email_payload_path}")
         if summary.journal_results:
             print("Journal status:")
             for item in summary.journal_results:

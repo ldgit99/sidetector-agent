@@ -16,10 +16,12 @@
 - 운영 스크립트: `scripts/`
 - 테스트 코드와 fixture: `tests/`
 - 초기 seed 설정: `config/journals.yml`
+- 알림 설정: `config/notifications.yml`
 - 상태/출력 파일:
   - `data/seen_items.json`
   - `data/findings.jsonl`
   - `outbox/email_draft.md`
+  - `outbox/email_payload.json`
   - `outbox/manual_review.md`
   - `reports/latest_run.json` (runtime artifact)
   - `_workspace/runs/*.md` (runtime artifact)
@@ -34,6 +36,7 @@
 4. 저널의 SCIE/SSCI 자격을 보수적으로 판정한다.
 5. 신규 발견만 이메일 초안으로 정리한다.
 6. 접근 제한이 걸린 저널은 수동 검토 큐로 분리한다.
+7. 수신자 설정과 발송 payload를 남겨 후속 메일 전송 자동화에 연결한다.
 
 ## Current Status
 
@@ -43,6 +46,7 @@
   - 문제 조사 및 운영 원칙 정리
   - 하네스 에이전트/스킬 정의
   - seed 데이터 구조 설계
+  - 수신자 설정 파일과 발송 payload 구조 설계
   - Python 실행 엔진과 CLI 구현
   - 출판사별 파서 초안 구현
   - dedupe, findings 저장, email draft 생성 구현
@@ -55,11 +59,13 @@
   - Springer Nature: 공고 감지 가능
   - Taylor & Francis: bot protection으로 공식 경로 차단
   - Wiley: 저널 홈은 차단되지만 일부 공식 feed fallback은 접근 가능
+- 기본 수신자:
+  - `dongkuklee99@gmail.com`
 - 아직 보강이 필요한 부분:
   - 실제 라이브 페이지 기반 검증 확대
   - Wiley feed에서 특집호 신호를 더 잘 잡는 규칙 보강
   - bot protection 우회 또는 대체 수집 경로 실사용 검증
-  - 실메일 발송 또는 외부 알림 채널 연결
+  - Gmail API나 SMTP 같은 실제 메일 발송 연결
 
 ## Design Principles
 
@@ -69,6 +75,7 @@
 - 결과물은 자동 발송이 아니라 이메일 초안과 수동 검토 큐다.
 - 하루 1회 배치 실행을 기본 운영 모델로 둔다.
 - 실패 자체도 운영 신호로 간주해 source attempt 단위로 기록한다.
+- 수신자는 설정 파일로 분리해 코드 수정 없이 바꿀 수 있게 한다.
 
 ## Initial Seed Journals
 
@@ -85,6 +92,18 @@
 - `alternate_official_channels`
 
 이 필드는 bot protection 또는 파서 미지원 시 운영자가 바로 다음 액션을 취할 수 있도록 manual review 큐에 노출된다.
+
+## Notification Settings
+
+`config/notifications.yml`은 기본 수신자와 발송 모드를 관리한다.
+
+기본 필드:
+
+- `recipient_email`
+- `subject_prefix`
+- `delivery_mode`
+
+현재 기본 설정은 `dongkuklee99@gmail.com`으로 되어 있다. 실행이 끝나면 이 값이 `outbox/email_draft.md`와 `outbox/email_payload.json`에 반영된다.
 
 ## Data Model
 
@@ -127,7 +146,21 @@
 
 ### Email draft
 
-`outbox/email_draft.md`는 사람이 바로 검토할 수 있는 최신 이메일 초안이다.
+`outbox/email_draft.md`는 사람이 바로 검토할 수 있는 최신 이메일 초안이다. 수신자와 제목도 함께 기록된다.
+
+### Email payload
+
+`outbox/email_payload.json`은 실제 메일 발송 연결용 payload다.
+
+포함 내용:
+
+- `to`
+- `subject`
+- `delivery_mode`
+- `run_id`
+- `generated_at`
+- `new_findings_count`
+- `body_markdown`
 
 ### Manual review queue
 
@@ -233,7 +266,7 @@ python -m pytest -q tests --basetemp=C:\Users\user\pytest-temp-run
 1. 라이브 페이지 검증 확대
 2. Wiley feed에서 특집호 패턴 강화
 3. bot protection 대체 경로 실사용 검증
-4. 이메일 발송 또는 외부 알림 채널 연결
+4. Gmail API 또는 SMTP 연결로 실제 메일 발송 자동화
 5. 운영 로그와 관측성 강화
 
 더 자세한 계획은 `plan.md`를 기준 문서로 사용한다.
@@ -249,8 +282,9 @@ python -m pytest -q tests --basetemp=C:\Users\user\pytest-temp-run
 
 - seed 링크가 모두 공식 URL인지 점검
 - fixture와 예시 데이터에 민감 정보가 없는지 확인
+- 수신자 메일 주소를 공개 저장소에 둘지 여부를 검토
 - 런타임 리포트와 임시 산출물은 `.gitignore`로 제외되므로 필요 시 별도 보관
 - bot protection으로 막힌 출판사에 대한 수동 검토 프로세스를 운영 문서로 보강
 - 라이브 실행에 필요한 환경 변수나 스케줄링 방법을 후속 문서로 보강
 
-현재 상태에서는 fixture 기반 검증, source attempt 단위 관측성, manual review 큐까지 포함된 실행 가능한 저장소이며, 라이브 웹 검증과 대체 공식 채널 실사용 검증은 다음 단계 과제로 남아 있다.
+현재 상태에서는 fixture 기반 검증, source attempt 단위 관측성, manual review 큐, 수신자 설정과 발송 payload까지 포함된 실행 가능한 저장소이며, 라이브 웹 검증과 실제 메일 발송 연결은 다음 단계 과제로 남아 있다.

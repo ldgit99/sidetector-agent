@@ -20,6 +20,10 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    (root / "config" / "notifications.yml").write_text(
+        Path("config/notifications.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -56,5 +60,6 @@ def test_run_monitor_powershell_wrapper_supports_root() -> None:
     json_start = result.stdout.find("{")
     payload = json.loads(result.stdout[json_start:])
     assert payload["scanned_journals"]
+    assert payload["recipient_email"] == "dongkuklee99@gmail.com"
     assert len(payload["journal_results"]) == 4
     assert (root / "reports" / "latest_run.json").exists()

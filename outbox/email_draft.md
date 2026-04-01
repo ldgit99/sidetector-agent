@@ -1,7 +1,10 @@
 # Education Special Issue Digest
 
-Run ID: run-2026-03-31T235747+0000
-생성 시각: 2026-03-31T23:57:47+00:00
+To: dongkuklee99@gmail.com
+Subject: [Education Special Issue Monitor] 2026-04-01 (0 new)
+Delivery mode: draft_only
+Run ID: run-2026-04-01T025042+0000
+생성 시각: 2026-04-01T02:50:42+00:00
 
 ## 신규 발견
 
@@ -13,7 +16,10 @@ Run ID: run-2026-03-31T235747+0000
 
 ## 저널 상태
 
+- Educational Technology Research and Development: no_signal (findings=0, urls=1)
 - Technology, Pedagogy and Education: no_signal (findings=0, urls=1)
+- British Journal of Educational Technology: no_signal (findings=0, urls=1)
+- Journal of Computer Assisted Learning: no_signal (findings=0, urls=1)
 
 ## 운영 메모
 

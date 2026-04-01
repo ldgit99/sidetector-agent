@@ -21,6 +21,10 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    (root / "config" / "notifications.yml").write_text(
+        Path("config/notifications.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -41,13 +45,19 @@ def test_service_run_creates_outputs() -> None:
     assert len(summary.journal_results) == 4
     assert any(item.status == "ok" for item in summary.journal_results)
     assert all(item.attempts for item in summary.journal_results)
+    assert summary.recipient_email == "dongkuklee99@gmail.com"
 
     findings_lines = (tmp_path / "data" / "findings.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(findings_lines) == len(summary.new_findings)
 
     email_draft = (tmp_path / "outbox" / "email_draft.md").read_text(encoding="utf-8")
     assert "AI Literacies in Teacher Education" in email_draft
+    assert "To: dongkuklee99@gmail.com" in email_draft
     assert "## 저널 상태" in email_draft
+
+    email_payload = json.loads((tmp_path / "outbox" / "email_payload.json").read_text(encoding="utf-8"))
+    assert email_payload["to"] == "dongkuklee99@gmail.com"
+    assert email_payload["new_findings_count"] == len(summary.new_findings)
 
     manual_review = Path(summary.manual_review_path)
     assert manual_review.exists()
@@ -93,8 +103,10 @@ def test_dry_run_still_writes_reports_only() -> None:
     summary = service.run(include_review_first=True, dry_run=True)
 
     assert summary.dry_run is True
+    assert summary.recipient_email == "dongkuklee99@gmail.com"
     assert len(summary.new_findings) >= 2
     assert (tmp_path / "reports" / "latest_run.json").exists()
     assert Path(summary.report_markdown_path).exists()
     assert (tmp_path / "data" / "findings.jsonl").read_text(encoding="utf-8") == ""
     assert not Path(summary.manual_review_path).exists()
+    assert not Path(summary.email_payload_path).exists()

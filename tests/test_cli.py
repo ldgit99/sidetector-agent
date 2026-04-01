@@ -21,6 +21,10 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    (root / "config" / "notifications.yml").write_text(
+        Path("config/notifications.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -57,6 +61,8 @@ def test_cli_json_output_with_fixtures() -> None:
     assert len(payload["journal_results"]) == 4
     assert payload["dry_run"] is False
     assert payload["manual_review_path"].endswith("manual_review.md")
+    assert payload["recipient_email"] == "dongkuklee99@gmail.com"
+    assert payload["email_payload_path"].endswith("email_payload.json")
     assert payload["journal_results"][0]["attempts"]
 
 
@@ -86,4 +92,5 @@ def test_cli_journal_filter_limits_scope() -> None:
     payload = json.loads(result.stdout)
     assert payload["scanned_journals"] == ["Technology, Pedagogy and Education"]
     assert len(payload["journal_results"]) == 1
+    assert payload["recipient_email"] == "dongkuklee99@gmail.com"
     assert payload["journal_results"][0]["attempts"]
