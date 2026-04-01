@@ -13,6 +13,12 @@ EMPTY_SEEN = {
 }
 
 
+NOTIFICATIONS = """recipient_email: dongkuklee99@gmail.com
+subject_prefix: \"[Education Special Issue Monitor]\"
+delivery_mode: draft_only
+"""
+
+
 def _build_workspace(name: str) -> Path:
     root = Path("tests/.tmp") / f"{name}-{uuid4().hex}"
     for directory in ("config", "data", "outbox", "reports", "_workspace"):
@@ -21,10 +27,7 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    (root / "config" / "notifications.yml").write_text(
-        Path("config/notifications.yml").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
+    (root / "config" / "notifications.yml").write_text(NOTIFICATIONS, encoding="utf-8")
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -63,6 +66,8 @@ def test_cli_json_output_with_fixtures() -> None:
     assert payload["manual_review_path"].endswith("manual_review.md")
     assert payload["recipient_email"] == "dongkuklee99@gmail.com"
     assert payload["email_payload_path"].endswith("email_payload.json")
+    assert payload["delivery_result_path"].endswith("delivery_result.json")
+    assert payload["delivery_status"] == "skipped"
     assert payload["journal_results"][0]["attempts"]
 
 

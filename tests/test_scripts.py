@@ -12,6 +12,12 @@ EMPTY_SEEN = {
 }
 
 
+NOTIFICATIONS = """recipient_email: dongkuklee99@gmail.com
+subject_prefix: \"[Education Special Issue Monitor]\"
+delivery_mode: draft_only
+"""
+
+
 def _build_workspace(name: str) -> Path:
     root = Path("tests/.tmp") / f"{name}-{uuid4().hex}"
     for directory in ("config", "data", "outbox", "reports", "_workspace"):
@@ -20,10 +26,7 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    (root / "config" / "notifications.yml").write_text(
-        Path("config/notifications.yml").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
+    (root / "config" / "notifications.yml").write_text(NOTIFICATIONS, encoding="utf-8")
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -61,5 +64,6 @@ def test_run_monitor_powershell_wrapper_supports_root() -> None:
     payload = json.loads(result.stdout[json_start:])
     assert payload["scanned_journals"]
     assert payload["recipient_email"] == "dongkuklee99@gmail.com"
+    assert payload["delivery_status"] == "skipped"
     assert len(payload["journal_results"]) == 4
     assert (root / "reports" / "latest_run.json").exists()

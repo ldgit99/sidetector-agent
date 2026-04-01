@@ -4,6 +4,7 @@
     official_url: https://link.springer.com/journal/11423/aims-and-scope
     monitoring_urls:
       - https://link.springer.com/journal/11423/aims-and-scope
+      - https://link.springer.com/journal/11423/collections?filter=Open
     publisher_patterns:
       - aims_and_scope
       - journal_updates
@@ -27,9 +28,11 @@
     official_url: https://www.tandfonline.com/journals/rtpe20/about-this-journal
     monitoring_urls:
       - https://www.tandfonline.com/journals/rtpe20/about-this-journal
+      - https://www.tandfonline.com/journals/rtpe20
     publisher_patterns:
       - about_this_journal
       - news_offers_calls_for_papers
+      - journal_homepage
     priority: 1
     monitoring_mode: active
     index_status: SSCI

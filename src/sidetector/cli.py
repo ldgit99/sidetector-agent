@@ -41,6 +41,8 @@ def main() -> int:
         "report_markdown_path": summary.report_markdown_path,
         "manual_review_path": summary.manual_review_path,
         "email_payload_path": summary.email_payload_path,
+        "delivery_result_path": summary.delivery_result_path,
+        "delivery_status": summary.delivery_status,
         "journal_results": [item.to_dict() for item in summary.journal_results],
     }
     if args.json:
@@ -48,12 +50,14 @@ def main() -> int:
     else:
         print(f"Run ID: {summary.run_id}")
         print(f"Recipient: {summary.recipient_email}")
+        print(f"Delivery status: {summary.delivery_status}")
         print(f"Scanned journals: {', '.join(summary.scanned_journals) if summary.scanned_journals else '(none)'}")
         print(f"New findings: {len(summary.new_findings)}")
         print(f"Report JSON: {summary.report_json_path}")
         print(f"Workspace report: {summary.report_markdown_path}")
         print(f"Manual review queue: {summary.manual_review_path}")
         print(f"Email payload: {summary.email_payload_path}")
+        print(f"Delivery result: {summary.delivery_result_path}")
         if summary.journal_results:
             print("Journal status:")
             for item in summary.journal_results:

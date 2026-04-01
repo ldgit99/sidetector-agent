@@ -70,6 +70,7 @@ def write_email_draft(
     lines.append("- `needs_review`는 색인 근거나 공고 맥락이 자동으로 충분히 확정되지 않은 항목이다.")
     if errors:
         lines.append("- 일부 저널은 접근 제한 또는 bot protection 때문에 수집되지 않았다.")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return subject
 
@@ -93,6 +94,7 @@ def write_email_payload(
         "new_findings_count": len(findings),
         "body_markdown": body_markdown,
     }
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

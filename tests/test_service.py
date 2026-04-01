@@ -13,6 +13,12 @@ EMPTY_SEEN = {
 }
 
 
+NOTIFICATIONS = """recipient_email: dongkuklee99@gmail.com
+subject_prefix: \"[Education Special Issue Monitor]\"
+delivery_mode: draft_only
+"""
+
+
 def _build_workspace(name: str) -> Path:
     root = Path("tests/.tmp") / f"{name}-{uuid4().hex}"
     for directory in ("config", "data", "outbox", "reports", "_workspace"):
@@ -21,10 +27,7 @@ def _build_workspace(name: str) -> Path:
         Path("config/journals.yml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    (root / "config" / "notifications.yml").write_text(
-        Path("config/notifications.yml").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
+    (root / "config" / "notifications.yml").write_text(NOTIFICATIONS, encoding="utf-8")
     (root / "data" / "seen_items.json").write_text(
         json.dumps(EMPTY_SEEN, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -46,6 +49,7 @@ def test_service_run_creates_outputs() -> None:
     assert any(item.status == "ok" for item in summary.journal_results)
     assert all(item.attempts for item in summary.journal_results)
     assert summary.recipient_email == "dongkuklee99@gmail.com"
+    assert summary.delivery_status == "skipped"
 
     findings_lines = (tmp_path / "data" / "findings.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(findings_lines) == len(summary.new_findings)
@@ -58,6 +62,10 @@ def test_service_run_creates_outputs() -> None:
     email_payload = json.loads((tmp_path / "outbox" / "email_payload.json").read_text(encoding="utf-8"))
     assert email_payload["to"] == "dongkuklee99@gmail.com"
     assert email_payload["new_findings_count"] == len(summary.new_findings)
+
+    delivery_result = json.loads((tmp_path / "outbox" / "delivery_result.json").read_text(encoding="utf-8"))
+    assert delivery_result["status"] == "skipped"
+    assert delivery_result["mode"] == "draft_only"
 
     manual_review = Path(summary.manual_review_path)
     assert manual_review.exists()
@@ -104,9 +112,11 @@ def test_dry_run_still_writes_reports_only() -> None:
 
     assert summary.dry_run is True
     assert summary.recipient_email == "dongkuklee99@gmail.com"
+    assert summary.delivery_status == "dry_run"
     assert len(summary.new_findings) >= 2
     assert (tmp_path / "reports" / "latest_run.json").exists()
     assert Path(summary.report_markdown_path).exists()
     assert (tmp_path / "data" / "findings.jsonl").read_text(encoding="utf-8") == ""
     assert not Path(summary.manual_review_path).exists()
     assert not Path(summary.email_payload_path).exists()
+    assert not Path(summary.delivery_result_path).exists()

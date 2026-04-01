@@ -10,6 +10,7 @@ from sidetector.manual_review import write_manual_review_queue
 from sidetector.models import Finding
 from sidetector.parsers import candidate_to_finding, parser_for
 from sidetector.reporting import write_run_report_json, write_run_report_markdown
+from sidetector.sender import deliver_email, write_delivery_result
 from sidetector.storage import append_findings, load_seen, write_seen
 from sidetector.utils import normalize_title, utc_now_iso
 from sidetector.verification import verify_index
@@ -73,6 +74,8 @@ class RunSummary:
     manual_review_path: str
     recipient_email: str
     email_payload_path: str
+    delivery_result_path: str
+    delivery_status: str
 
 
 class MonitorService:
@@ -90,7 +93,7 @@ class MonitorService:
         run_id = f"run-{utc_now_iso().replace(':', '').replace('+00:00', 'z')}"
         generated_at = utc_now_iso()
         journals = load_journals(self.root / "config" / "journals.yml")
-        notifications = load_notifications(self.root / "config" / "notifications.yml")
+        notifications = load_notifications(self.root)
         selected = select_journals(
             journals,
             include_review_first=include_review_first,
@@ -100,6 +103,7 @@ class MonitorService:
         findings_path = self.root / "data" / "findings.jsonl"
         outbox_path = self.root / "outbox" / "email_draft.md"
         email_payload_path = self.root / "outbox" / "email_payload.json"
+        delivery_result_path = self.root / "outbox" / "delivery_result.json"
         manual_review_path = self.root / "outbox" / "manual_review.md"
         latest_report_path = self.root / "reports" / "latest_run.json"
         workspace_report_path = self.root / "_workspace" / "runs" / f"{run_id}.md"
@@ -165,6 +169,7 @@ class MonitorService:
                 )
             )
 
+        delivery_status = "dry_run"
         if not dry_run:
             append_findings(findings_path, new_findings)
             write_seen(seen_path, seen)
@@ -177,15 +182,25 @@ class MonitorService:
                 errors,
                 notifications,
             )
+            body_markdown = outbox_path.read_text(encoding="utf-8")
             write_email_payload(
                 email_payload_path,
                 settings=notifications,
                 subject=subject,
-                body_markdown=outbox_path.read_text(encoding="utf-8"),
+                body_markdown=body_markdown,
                 run_id=run_id,
                 generated_at=generated_at,
                 findings=new_findings,
             )
+            delivery_result = deliver_email(
+                settings=notifications,
+                subject=subject,
+                body_markdown=body_markdown,
+            )
+            write_delivery_result(delivery_result_path, delivery_result)
+            delivery_status = delivery_result.status
+            if delivery_result.status == "error":
+                errors.append(delivery_result.message)
             write_manual_review_queue(manual_review_path, generated_at=generated_at, journal_results=journal_results)
 
         write_run_report_json(
@@ -222,6 +237,8 @@ class MonitorService:
             manual_review_path=str(manual_review_path),
             recipient_email=notifications.recipient_email,
             email_payload_path=str(email_payload_path),
+            delivery_result_path=str(delivery_result_path),
+            delivery_status=delivery_status,
         )
 
     def _collect_from_urls(

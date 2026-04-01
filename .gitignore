@@ -10,3 +10,10 @@ tests/.tmp/
 _workspace/
 reports/
 pytest-cache-files-*/
+config/notifications.yml
+data/findings.jsonl
+data/seen_items.json
+outbox/email_draft.md
+outbox/email_payload.json
+outbox/delivery_result.json
+outbox/manual_review.md

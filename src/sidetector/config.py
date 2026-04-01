@@ -1,5 +1,6 @@
 ﻿from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -17,9 +18,6 @@ REQUIRED_SEED_FIELDS = {
     "monitoring_mode",
     "index_status",
 }
-
-
-REQUIRED_NOTIFICATION_FIELDS = {"recipient_email"}
 
 
 def load_journals(config_path: Path) -> list[JournalSeed]:
@@ -49,15 +47,34 @@ def load_journals(config_path: Path) -> list[JournalSeed]:
     return seeds
 
 
-def load_notifications(config_path: Path) -> NotificationSettings:
-    raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    missing = REQUIRED_NOTIFICATION_FIELDS - set(raw)
-    if missing:
-        raise ValueError(f"Missing required notification fields: {sorted(missing)}")
+def load_notifications(root: Path) -> NotificationSettings:
+    config_dir = root / "config"
+    local_path = config_dir / "notifications.yml"
+    example_path = config_dir / "notifications.example.yml"
+
+    payload: dict[str, str] = {}
+    if example_path.exists():
+        payload.update(yaml.safe_load(example_path.read_text(encoding="utf-8")) or {})
+    if local_path.exists():
+        payload.update(yaml.safe_load(local_path.read_text(encoding="utf-8")) or {})
+
+    env_overrides = {
+        "recipient_email": os.getenv("SIDETECTOR_RECIPIENT_EMAIL"),
+        "subject_prefix": os.getenv("SIDETECTOR_SUBJECT_PREFIX"),
+        "delivery_mode": os.getenv("SIDETECTOR_DELIVERY_MODE"),
+    }
+    payload.update({key: value for key, value in env_overrides.items() if value})
+
+    recipient_email = str(payload.get("recipient_email", "")).strip()
+    if not recipient_email or recipient_email.startswith("YOUR_"):
+        raise ValueError(
+            "Notification recipient is not configured. Set config/notifications.yml or SIDETECTOR_RECIPIENT_EMAIL."
+        )
+
     return NotificationSettings(
-        recipient_email=raw["recipient_email"],
-        subject_prefix=raw.get("subject_prefix", "[Education Special Issue Monitor]"),
-        delivery_mode=raw.get("delivery_mode", "draft_only"),
+        recipient_email=recipient_email,
+        subject_prefix=str(payload.get("subject_prefix") or "[Education Special Issue Monitor]"),
+        delivery_mode=str(payload.get("delivery_mode") or "draft_only"),
     )
 
 
